@@ -2,11 +2,13 @@
 
 A React-based widget for displaying publication metrics from multiple platforms. Designed for publishers to easily embed comprehensive usage statistics for their publications identified by DOI.
 
+From 3.x the widget reads its usage data from the public [Thoth](https://thoth.pub) GraphQL API (`metricWidget`), the same API it uses for publication metadata. The 2.x line reads usage data from the OPERAS metrics API.
+
 ## Features
 
 - 📊 **Multiple Visualization Tabs**: Measures, Timeline, Map, Regions, and Countries
 - 🗺️ **Geographic Distribution**: Interactive world map showing global reach
-- 📈 **Time-based Analytics**: Track metrics over time with customizable date ranges
+- 📈 **Time-based Analytics**: Track metrics by year, and by month within a year
 - 🎨 **Fully Customizable**: Override styles via CSS custom properties or a typed `theme` prop
 - 📱 **Responsive Design**: Works seamlessly on mobile, tablet, and desktop
 - 🔌 **Easy Integration**: Works with React or JavaScript projects
@@ -33,7 +35,7 @@ npm install metrics-widget
 
 ```html
 <!-- CSS -->
-<link rel="stylesheet" href="https://unpkg.com/metrics-widget@2/dist/metrics-widget.css">
+<link rel="stylesheet" href="https://unpkg.com/metrics-widget@3/dist/metrics-widget.css">
 
 <!-- Import map for React dependencies -->
 <script type="importmap">
@@ -49,10 +51,12 @@ npm install metrics-widget
 
 <!-- Widget script -->
 <script type="module">
-  import { initMetricsWidget } from 'https://unpkg.com/metrics-widget@2/dist/metrics-widget.js';
+  import { initMetricsWidget } from 'https://unpkg.com/metrics-widget@3/dist/metrics-widget.js';
   // Use widget here
 </script>
 ```
+
+> **Versions.** `@3` resolves to the 3.x line, which reads usage data from Thoth. `@2` keeps resolving to the 2.x line, which reads usage data from the OPERAS metrics API; embeds pinned to `@2` are not moved to 3.x.
 
 ## Quick Start
 
@@ -116,7 +120,7 @@ For environments without a build tool, use import maps to load React from CDN:
   <title>Metrics Widget Demo</title>
   
   <!-- Load the widget CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/metrics-widget@2/dist/metrics-widget.css">
+  <link rel="stylesheet" href="https://unpkg.com/metrics-widget@3/dist/metrics-widget.css">
   
   <!-- Import map for React dependencies from CDN -->
   <script type="importmap">
@@ -136,7 +140,7 @@ For environments without a build tool, use import maps to load React from CDN:
   
   <!-- Initialize widget using ES modules -->
   <script type="module">
-    import { initMetricsWidget } from 'https://unpkg.com/metrics-widget@2/dist/metrics-widget.js';
+    import { initMetricsWidget } from 'https://unpkg.com/metrics-widget@3/dist/metrics-widget.js';
     
     // Initialize the widget
     const widget = initMetricsWidget('app', 'https://doi.org/10.11647/OBP.0159');
@@ -214,8 +218,9 @@ widget.unmount();
 
 The published widget connects to these default APIs:
 
-- `VITE_THOTH_API_URL`: `https://api.thoth.pub/graphql` (publication metadata)
-- `VITE_METRICS_API_URL`: `https://metrics-api.operas-eu.org` (usage metrics)
+- `VITE_THOTH_API_URL`: `https://api.thoth.pub/graphql` (publication metadata and usage metrics)
+
+Both reads go to that one public GraphQL endpoint, without credentials or cookies: `workByDoi` for the publication and its chapters, and `metricWidget` for usage data. `VITE_METRICS_API_URL` was removed in 3.x, together with the OPERAS metrics API it pointed to.
 
 Endpoint overrides are not currently exposed as part of the public package API. The `VITE_*` names are used only when building this repository from source.
 
@@ -255,6 +260,8 @@ Drop a `:root` block into any stylesheet. The widget's CSS lives inside `@layer 
   /* ...through --mw-color-countries-11 */
 }
 ```
+
+A platform takes its own `--mw-chart-metric-<slug>` token when one exists for its code or display name (slugged). A platform without its own token takes a colour from a fixed list, in platform order: `default`, `wikimedia`, `crossref`, `oapen`, `open-book-publishers`, `wordpress-com`, `twitter`, skipping a colour already used by a platform with its own token. Overriding one of those tokens therefore also changes the colour of any platform that falls back to it.
 
 > **Caveat.** Cascade layers don't beat host `!important`. If another stylesheet already uses `!important` on the same token, your override will need `!important` too.
 
@@ -307,8 +314,8 @@ The CSS-variable path and the JS-prop path can be combined: pass a `theme` prop 
 A few rules govern how the `theme` prop is applied at runtime:
 
 - **Merge, not replace.** Each new `theme` object merges into the previously applied set. Keys you omit from a subsequent update **keep their previously applied values** — they are not auto-reverted. To clear a single key, pass `undefined` for it (`theme={{ 'mw-color-background': undefined }}`); to clear everything, unmount the widget.
-- **Color values are validated.** Color tokens (everything except layout dimensions, `mw-radius`, and `mw-tooltip-drop-shadow`) are validated before being applied. Accepted formats: named CSS colors (`red`, `rebeccapurple`), 3- or 6-digit hex (`#fff`, `#1a1a1a`), `rgb()` / `rgba()`, and `hsl()` / `hsla()`. Other formats — 4- or 8-digit hex (`#abcd`, `#1a1a1a80`), `oklch()`, `color()`, `lab()`, `lch()` — are not currently validated and will be rejected. Invalid values are silently dropped: the previously applied valid value (or bundle default) stays in place.
-- **Non-color tokens are not validated.** Layout, radius, and shadow tokens accept any string and are written through as-is.
+- **Color values are validated.** Color tokens (everything except layout dimensions, `mw-radius`, `mw-tooltip-drop-shadow`, `mw-font-heading`, `mw-font-body` and `mw-heading-text-transform`) are validated before being applied. Accepted formats: named CSS colors (`red`, `rebeccapurple`), 3- or 6-digit hex (`#fff`, `#1a1a1a`), `rgb()` / `rgba()`, and `hsl()` / `hsla()`. Other formats — 4- or 8-digit hex (`#abcd`, `#1a1a1a80`), `oklch()`, `color()`, `lab()`, `lch()` — are not currently validated and will be rejected. Invalid values are silently dropped: the previously applied valid value (or bundle default) stays in place.
+- **Non-color tokens are not validated.** Layout, radius, shadow, font, and heading-case tokens accept any string and are written through as-is.
 - **Cleanup on unmount.** Every key the widget ever wrote via the prop is removed from `document.documentElement.style` when the widget unmounts, so no overrides leak back to the host.
 - **Hidden until applied.** On first mount the widget keeps its root `visibility: hidden` until tokens have been written to `document.documentElement`. The reveal happens before the first paint, so consumers passing a synchronous `theme` never see a flash of bundle defaults.
 
@@ -323,6 +330,83 @@ return theme ? <MetricsWidget doi={doi} theme={theme} /> : null;
 ```
 
 Mounting with `theme={undefined}` and updating to `theme={resolved}` later will release the gate on the first commit with bundle defaults, then repaint when your theme arrives.
+
+### Matching a publisher site's style
+
+To make the widget look like the site that hosts it, set a handful of tokens: fonts, heading case, background, text, accent, buttons, tabs and the platform colours. With no theme the widget looks exactly as before. Use either a CSS block or a `theme` object; both set the same tokens.
+
+CSS block (in your site's stylesheet, outside any `@layer`):
+
+```css
+:root {
+  /* Fonts and heading case */
+  --mw-font-heading: "Lato", sans-serif;
+  --mw-font-body: "Lato", sans-serif;
+  --mw-heading-text-transform: none; /* default: uppercase */
+
+  /* Background and text */
+  --mw-color-background: #ffffff;
+  --mw-color-background-alt: #f6f6f6;
+  --mw-color-typography: #1b1b1b;
+
+  /* Accent, tabs and buttons */
+  --mw-color-active: #0b6b5d;
+  --mw-color-border: #0b6b5d;
+  --mw-ring: #0b6b5d;
+  --mw-color-nav-background: #ffffff;
+  --mw-color-nav-background-active: #0b6b5d;
+  --mw-color-nav-typography: #0b6b5d;
+  --mw-color-button-background: #ffffff;
+  --mw-color-button-typography: #0b6b5d;
+  --mw-color-button-border: #0b6b5d;
+  --mw-color-button-active-background: #0b6b5d;
+  --mw-color-button-active-typography: #ffffff;
+  --mw-color-button-active-border: #0b6b5d;
+
+  /* Platform colours, one per Thoth platform code */
+  --mw-chart-metric-publisher-website: #e07a1f;
+  --mw-chart-metric-oapen: #5fb0d3;
+}
+```
+
+The same theme as a `theme` object:
+
+```tsx
+import { MetricsWidget, type MetricsWidgetTheme } from 'metrics-widget';
+
+const siteTheme: MetricsWidgetTheme = {
+  'mw-font-heading': '"Lato", sans-serif',
+  'mw-font-body': '"Lato", sans-serif',
+  'mw-heading-text-transform': 'none',
+  'mw-color-background': '#ffffff',
+  'mw-color-background-alt': '#f6f6f6',
+  'mw-color-typography': '#1b1b1b',
+  'mw-color-active': '#0b6b5d',
+  'mw-color-border': '#0b6b5d',
+  'mw-ring': '#0b6b5d',
+  'mw-color-nav-background': '#ffffff',
+  'mw-color-nav-background-active': '#0b6b5d',
+  'mw-color-nav-typography': '#0b6b5d',
+  'mw-color-button-background': '#ffffff',
+  'mw-color-button-typography': '#0b6b5d',
+  'mw-color-button-border': '#0b6b5d',
+  'mw-color-button-active-background': '#0b6b5d',
+  'mw-color-button-active-typography': '#ffffff',
+  'mw-color-button-active-border': '#0b6b5d',
+  'mw-chart-metric-publisher-website': '#e07a1f',
+  'mw-chart-metric-oapen': '#5fb0d3',
+};
+
+<MetricsWidget doi="10.11647/OBP.0067" theme={siteTheme} />;
+```
+
+Things to know:
+
+- **Fonts.** `--mw-font-heading` sets the font of the tab labels and other headings, and `--mw-font-body` the font of the rest of the widget, including chart labels, legends and chart tooltips. Two pop-ups open outside the widget body and keep your page's font: the item list and the hint on an item that cannot be selected. Set the font tokens on `:root`, as in the block above, or through the `theme` prop. The widget bundles Economica and Open Sans, its defaults. If you name any other font, your site must load it (for example with `@font-face` or a `<link>` to your font provider); the widget does not download fonts for you. List a fallback, as in `"Lato", sans-serif`. The older names `--mw-font-economica` and `--mw-font-open-sans` still work when set on `:root`, and are what the new tokens use by default.
+- **Heading case.** `--mw-heading-text-transform` takes any CSS `text-transform` value (`uppercase`, `none`, `capitalize`, `lowercase`). It applies to every heading that is uppercase by default.
+- **Platform colours.** The token for a platform is `--mw-chart-metric-<slug>`, where the slug is the platform's Thoth `code` in lower case, with each run of characters other than the letters a to z and the digits replaced by one hyphen, and any hyphen at the start or end removed. So the code `publisher_website` becomes `--mw-chart-metric-publisher-website`. The widget looks for the token of the code first, then for the one made the same way from the platform's display name. In the `theme` object, any key that starts with `mw-chart-metric-` is accepted, so you can colour any platform; a misspelt token name that does not start with `mw-chart-metric-` is a compile error. A platform token that matches no platform is ignored without a warning, so check the slug against the platform's code. Which platform gets which colour when it has no token of its own is described under "CSS variable overrides" above.
+- **One theme per page.** The `theme` prop writes to the page root (`document.documentElement`), so every widget on a page shares one theme. Do not mount two widgets with different themes.
+- **Colour formats.** Colour tokens accept the formats listed under [Theme prop behavior](#theme-prop-behavior) above. The font and heading-case tokens are not validated; their values are written as given.
 
 ### Token catalog
 
@@ -357,6 +441,9 @@ All overridable tokens, grouped by tier:
 --mw-muted, --mw-muted-foreground
 --mw-destructive, --mw-border
 
+# Fonts and heading case
+--mw-font-heading, --mw-font-body, --mw-heading-text-transform
+
 # Layout
 --mw-max-width, --mw-max-height
 --mw-header-height, --mw-footer-height, --mw-content-height
@@ -374,6 +461,7 @@ All overridable tokens, grouped by tier:
 --mw-chart-metric-twitter, --mw-chart-metric-wikimedia, --mw-chart-metric-wikipedia
 --mw-chart-metric-wordpress-com, --mw-chart-metric-world-reader
 --mw-chart-metric-crossref
+--mw-chart-metric-<slug>  (any other platform: the slug of its code)
 
 # Map gradient
 --mw-chart-map-zero, --mw-chart-map-lowest, --mw-chart-map-highest
@@ -385,65 +473,56 @@ The widget provides five comprehensive tabs for analyzing publication metrics:
 
 ### 1. 📊 Measures Tab
 
-Displays overall metrics broken down by:
-- **Platform**: Usage across different platforms (OAPEN, OpenEdition, JSTOR, etc.)
-- **Book-level metrics**: Total views, downloads, and sessions
-- **Chapter-level metrics**: Individual chapter performance with filtering options
+Displays the total of each measure on each platform (for example "OAPEN · Downloads"), as Thoth reports it:
+- **Book**: the work's own usage
+- **Chapters**: the summed usage of its chapters (all chapters, or the ones selected)
 
 Features:
-- Filter by specific platforms
-- Search and filter chapters
+- Select chapters
 - Download data as CSV
-- Interactive pie charts with detailed breakdowns
 
 ### 2. 📈 Timeline Tab
 
 Visualizes metrics over time:
-- Monthly aggregated data
-- Multiple metrics displayed simultaneously
+- One point per year, from the first month Thoth has data for up to the current month
+- Opening one year shows that year by month
+- Filter the measures shown
 - Year-based pagination for large datasets
-- Interactive legend to toggle metric visibility
 
 Perfect for:
 - Tracking growth trends
 - Identifying seasonal patterns
 - Comparing platform performance over time
 
+The current month and other recent periods show the values collected so far; they may still grow as data arrives.
+
+### Geography (Map, Regions and Countries tabs)
+
+The three geography tabs share **one combined distribution**: for each country, the sum of its values over every platform and measure shown, for the book and its chapters together (or the selected chapters). There is no platform selector. Countries are identified by ISO 3166-1 code.
+
+- **Shares** are each country's (or region's) value over the sum of all country values. If any value is negative or the sum is 0, no shares are drawn: the tab says "Shares cannot be shown", and the CSV gives the values with the share `n/a`.
+- **No country breakdown.** A platform and measure that has usage but no country values in the book or in the chapters is named under the chart, for example `No country breakdown for: OAPEN · Downloads (book), Zenodo · Views (chapters).` Its usage is not part of the distribution.
+- When there are no country values at all, the tabs say "There are no country values for this work." (never 0%).
+
 ### 3. 🗺️ Map Tab
 
-Interactive world map visualization:
-- Geographic distribution of usage
-- Color-coded countries by metric intensity
-- Hover tooltips with detailed country statistics
-- Zoom and pan functionality
-
-Helps identify:
-- Geographic reach of publications
-- Regional popularity
-- International adoption
+World map coloured by each country's share of the distribution:
+- Hover shows `<Country> · <share>%`, or `<Country> · no data` for a country without a value
+- CSV download (`Country, Value, Percentage`, every country)
 
 ### 4. 🌍 Regions Tab
 
-Continental-level breakdown:
-- Pie chart visualization of regional distribution
-- Percentage-based comparisons
-- Sortable region list
-- CSV export capability
-
-Regions include:
-- Africa, Americas, Asia, Europe, Oceania
-- Antarctic (if applicable)
+Regional breakdown, using the UN M49 regions:
+- Africa, Asia, Europe, Latin America and the Caribbean, Northern America, Oceania and Antarctica; a code outside the table goes to "Other or unknown region"
+- Pie chart, with each region's value in its tooltip, and a list with each region's share
+- CSV download (`Region, Value, Percentage`)
 
 ### 5. 🌐 Countries Tab
 
-Detailed country-level analytics:
-- Top countries ranked by usage
-- Percentage distribution
-- Interactive pie chart
-- Sortable country list with percentages
-- CSV download option
-
-Shows top 10 countries by default (configurable).
+The top countries of the distribution:
+- The top 10 countries, then "Others" for the rest
+- Pie chart, with each country's value in its tooltip, and a list with each country's share
+- CSV download (`Country, Value, Percentage`, every country)
 
 ## Architecture
 
@@ -454,10 +533,9 @@ graph TB
     
     Providers --> Query[React Query Client]
     Query --> ThothAPI[Thoth API GraphQL]
-    Query --> MetricsAPI[Metrics API REST]
     
-    ThothAPI --> MetaData[Publication Metadata]
-    MetricsAPI --> MetricsData[Usage Metrics]
+    ThothAPI --> MetaData[Publication Metadata: workByDoi]
+    ThothAPI --> MetricsData[Usage Metrics: metricWidget]
     
     MetaData --> Tabs[Widget Tabs]
     MetricsData --> Tabs
@@ -479,31 +557,15 @@ graph TB
 
 1. **Initialization**: Widget receives DOI prop
 2. **Validation**: DOI is validated using `doi-utils` library
-3. **Metadata Fetch**: Publication metadata retrieved from Thoth API
-4. **Metrics Fetch**: Usage metrics fetched from Metrics API
-5. **Processing**: Data is transformed and aggregated
+3. **Metadata Fetch**: Publication metadata and its chapters retrieved from the Thoth API (`workByDoi`)
+4. **Metrics Fetch**: One `metricWidget` read from the Thoth API per year view (book and chapter totals, yearly timeline, countries), and one more for each year opened by month
+5. **Processing**: Values are kept exactly as Thoth returns them; a missing value is shown as unknown, never as 0
 6. **Visualization**: Charts and maps render the processed data
 
 
 ## Tracked Platforms
 
-The widget tracks metrics from the following platforms:
-
-- Google Books
-- Open Book Publishers (HTML/PDF readers)
-- OpenEdition
-- OAPEN
-- World Reader
-- JSTOR
-- The Classics Library
-- Unglue.it
-- OpenAIRE
-- Wikimedia/Wikipedia
-- Figshare
-- SUB Göttingen
-- EKT (National Documentation Centre)
-- UPLO
-- WordPress.com references
+The platforms and measures shown are the ones Thoth serves for the work: their names, definitions and descriptions come from the `metricWidget` response, and the info panel of each tab lists the ones shown. Which platforms are available depends on the data each publisher has in Thoth.
 
 ## Development
 
