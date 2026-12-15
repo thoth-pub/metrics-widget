@@ -30,7 +30,7 @@ export const BucketTick = ({
 		<text
 			x={x}
 			y={y}
-			fill={fill ?? '#666'}
+			fill={fill ?? 'var(--mw-chart-tick, #666)'}
 			fontSize={fontSize}
 			textAnchor="middle"
 		>

@@ -36,6 +36,7 @@ export type MetricsWidgetTokenName =
 	| 'mw-color-divider'
 	| 'mw-color-spinner'
 	| 'mw-chart-legend-background'
+	| 'mw-chart-tick'
 	| 'mw-color-placeholder-icon'
 	| 'mw-color-placeholder-icon-bg'
 	// shadcn-derived (used by primitives)
@@ -56,6 +57,7 @@ export type MetricsWidgetTokenName =
 	| 'mw-font-heading'
 	| 'mw-font-body'
 	| 'mw-heading-text-transform'
+	| 'mw-font-scale'
 	// Layout
 	| 'mw-max-width'
 	| 'mw-max-height'
@@ -111,4 +113,5 @@ export const NON_COLOR_TOKENS = new Set<MetricsWidgetTokenName>([
 	'mw-font-heading',
 	'mw-font-body',
 	'mw-heading-text-transform',
+	'mw-font-scale',
 ]);
