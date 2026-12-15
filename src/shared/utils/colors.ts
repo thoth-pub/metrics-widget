@@ -1,7 +1,9 @@
 import { isValidColorName, isValidHSL, isValidRGB } from "is-valid-css-color";
 
-// CSS keywords that let a token follow the host page (e.g. `inherit`, `currentColor`).
-const HOST_COLOR_KEYWORDS = new Set(["inherit", "transparent", "currentcolor"]);
+// Keywords that resolve where the token is used, so they follow the host page.
+// `inherit` is deliberately NOT here: tokens live on :root, where it has no parent
+// to inherit from and the property turns invalid.
+const HOST_COLOR_KEYWORDS = new Set(["transparent", "currentcolor"]);
 
 export const isValidColor = (color: string) => {
   return (

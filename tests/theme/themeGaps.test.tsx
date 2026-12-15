@@ -17,16 +17,24 @@ const mount = (theme: MetricsWidgetTheme) =>
 	);
 
 describe('host-following colour keywords', () => {
-	it.each(['inherit', 'transparent', 'currentColor', 'CURRENTCOLOR'])(
+	it.each(['transparent', 'currentColor', 'CURRENTCOLOR'])(
 		'accepts %s',
 		(v) => expect(isValidColor(v)).toBe(true),
 	);
 	it('still rejects junk', () => {
 		expect(isValidColor('not-a-colour')).toBe(false);
 	});
-	it('writes inherit for a colour token', () => {
+	it('rejects inherit (invalid on :root)', () => {
+		expect(isValidColor('inherit')).toBe(false);
 		mount({ 'mw-color-typography': 'inherit' });
-		expect(rootVar('mw-color-typography')).toBe('inherit');
+		expect(rootVar('mw-color-typography')).toBe('');
+	});
+});
+
+describe('font scale validation', () => {
+	it.each(['abc', '0', '-1'])('ignores %s', (v) => {
+		mount({ 'mw-font-scale': v });
+		expect(rootVar('mw-font-scale')).toBe('');
 	});
 });
 
