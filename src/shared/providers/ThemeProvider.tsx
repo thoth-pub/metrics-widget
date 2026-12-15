@@ -33,6 +33,12 @@ const applyTheme = (
 			continue;
 		}
 
+		// A scale that is not a positive number would make every font size invalid.
+		if (key === 'mw-font-scale') {
+			const n = Number(value);
+			if (!Number.isFinite(n) || n <= 0) continue;
+		}
+
 		root.style.setProperty(`--${key}`, value);
 		appliedKeys.add(key);
 	}

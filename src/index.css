@@ -150,6 +150,17 @@
 	--mw-chart-map-zero: #dadada;
 	--mw-chart-map-lowest: #fff;
 	--mw-chart-map-highest: #8d5a9f;
+	--mw-chart-tick: #666;
+	--mw-font-scale: 1;
+}
+
+/* Font scale: Tailwind's text-* utilities read these variables, so redefining
+   them on .mw-root scales the widget only (and its portals), never the host. */
+.mw-root {
+	--text-xs: calc(0.75rem * var(--mw-font-scale, 1));
+	--text-sm: calc(0.875rem * var(--mw-font-scale, 1));
+	--text-base: calc(1rem * var(--mw-font-scale, 1));
+	--text-lg: calc(1.125rem * var(--mw-font-scale, 1));
 }
 
 @theme {

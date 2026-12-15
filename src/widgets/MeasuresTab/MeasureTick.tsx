@@ -69,7 +69,7 @@ export const MeasureTick = ({
 		<text
 			x={x}
 			y={Number(y) + FIRST_LINE_OFFSET}
-			fill={fill ?? '#666'}
+			fill={fill ?? 'var(--mw-chart-tick, #666)'}
 			fontSize={fontSize}
 			fontWeight={fontWeight}
 			textAnchor={textAnchor ?? 'end'}

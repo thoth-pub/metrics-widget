@@ -408,6 +408,12 @@ Things to know:
 - **One theme per page.** The `theme` prop writes to the page root (`document.documentElement`), so every widget on a page shares one theme. Do not mount two widgets with different themes.
 - **Colour formats.** Colour tokens accept the formats listed under [Theme prop behavior](#theme-prop-behavior) above. The font and heading-case tokens are not validated; their values are written as given.
 
+### Following the host page
+
+- Colour tokens accept `transparent` and `currentColor` (they resolve where they are used, so they follow the host's text colour). `inherit` is not accepted: tokens are set on `:root`, which has no parent to inherit from.
+- `--mw-font-scale: 1.1` scales text sized by the widget's own classes by 10%, inside the widget and its popups only. Sizes drawn inside charts (SVG ticks, the map) and the fixed layout heights (`--mw-header-height`, `--mw-max-height`) do not scale, so large scales may clip; adjust those tokens too.
+- To scope a theme to one place instead of the whole page, set the CSS variables on a wrapper element of the widget rather than on `:root`; the `theme` prop always writes to `:root` (one theme per page).
+
 ### Token catalog
 
 All overridable tokens, grouped by tier:
@@ -443,6 +449,10 @@ All overridable tokens, grouped by tier:
 
 # Fonts and heading case
 --mw-font-heading, --mw-font-body, --mw-heading-text-transform
+--mw-font-scale          (unitless number > 0, default 1; scales the widget's text only)
+
+# Chart axis
+--mw-chart-tick          (axis tick label colour, default #666)
 
 # Layout
 --mw-max-width, --mw-max-height
