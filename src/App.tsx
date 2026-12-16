@@ -72,7 +72,12 @@ function App({ doi }: { doi: Doi }) {
 	const [hasCitations, setHasCitations] = useState(false);
 
 	useEffect(() => {
-		if (citations.isSettled) setHasCitations(citations.hasCitations);
+		if (!citations.isSettled) return;
+		setHasCitations(citations.hasCitations);
+		// A vanished tab must not come back selected: fall back for real, not only for display.
+		if (!citations.hasCitations) {
+			setActiveTab((tab) => (tab === TABS.CITATIONS ? TABS.MEASURES : tab));
+		}
 	}, [citations.isSettled, citations.hasCitations]);
 
 	const shownTab =
