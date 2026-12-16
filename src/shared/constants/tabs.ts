@@ -4,4 +4,5 @@ export const TABS = {
 	MAP: 'map',
 	REGIONS: 'regions',
 	COUNTRIES: 'countries',
+	CITATIONS: 'citations',
 } as const;

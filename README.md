@@ -6,7 +6,7 @@ From 3.x the widget reads its usage data from the public [Thoth](https://thoth.p
 
 ## Features
 
-- 📊 **Multiple Visualization Tabs**: Measures, Timeline, Map, Regions, and Countries
+- 📊 **Multiple Visualization Tabs**: Measures, Timeline, Map, Regions, Countries and, where available, Citations
 - 🗺️ **Geographic Distribution**: Interactive world map showing global reach
 - 📈 **Time-based Analytics**: Track metrics by year, and by month within a year
 - 🎨 **Fully Customizable**: Override styles via CSS custom properties or a typed `theme` prop
@@ -454,6 +454,10 @@ All overridable tokens, grouped by tier:
 # Chart axis
 --mw-chart-tick          (axis tick label colour, default #666)
 
+# Citations tab
+--mw-chart-citations    (citing-year bars, default #5b65cf)
+--mw-color-link         (citing work links, default a dark purple)
+
 # Layout
 --mw-max-width, --mw-max-height
 --mw-header-height, --mw-footer-height, --mw-content-height
@@ -533,6 +537,15 @@ The top countries of the distribution:
 - The top 10 countries, then "Others" for the rest
 - Pie chart, with each country's value in its tooltip, and a list with each country's share
 - CSV download (`Country, Value, Percentage`, every country)
+
+### 6. 💬 Citations Tab (appears only when there is something to show)
+
+The works that cite this work, read from Thoth's public `metricWidgetCitations` query:
+- The tab exists only when the server serves citations for the work and finds at least one link in scope. It is hidden on any failure, and the other five tabs are unaffected
+- The total, the citing years as bars (`--mw-chart-citations`), and the citing works newest first, 20 at a time with a "Load more" button
+- Follows the chapter selector like the other tabs: without a selection the book's chapters are included, with one only the selected chapters are
+- Titles link to the citing work's https page (`--mw-color-link`) or to its DOI; all text is third-party text and is shown as text
+- No CSV download
 
 ## Architecture
 

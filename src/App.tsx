@@ -3,6 +3,7 @@ import {
 	isValidDoi,
 	MetricWidgetEndDateContext,
 	type Tab,
+	useCitations,
 	useMetaData,
 	useNewMetricWidgetEndDate,
 } from '@/shared';
@@ -21,14 +22,21 @@ import {
 	Earth,
 	Globe,
 	Map as MapIcon,
+	Quote,
 } from 'lucide-react';
-import { lazy, useState } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import { TABS } from './shared/constants';
 import { MeasuresTab } from './widgets';
 
 const CountriesTab = lazy(() =>
 	import('./widgets/CountriesTab/CountriesTab').then((module) => ({
 		default: module.CountriesTab,
+	})),
+);
+
+const CitationsTab = lazy(() =>
+	import('./widgets/CitationsTab/CitationsTab').then((module) => ({
+		default: module.CitationsTab,
 	})),
 );
 
@@ -58,6 +66,17 @@ function App({ doi }: { doi: Doi }) {
 
 	const [isInfoOpen, setIsInfoOpen] = useState(false);
 	const [activeTab, setActiveTab] = useState<Tab>(TABS.MEASURES);
+	// The Citations tab exists only while the first citations read has found at least one link in scope. It stays
+	// as it was while a new scope (a chapter selection) is read, and any failure leaves it hidden.
+	const citations = useCitations(doi);
+	const [hasCitations, setHasCitations] = useState(false);
+
+	useEffect(() => {
+		if (citations.isSettled) setHasCitations(citations.hasCitations);
+	}, [citations.isSettled, citations.hasCitations]);
+
+	const shownTab =
+		activeTab === TABS.CITATIONS && !hasCitations ? TABS.MEASURES : activeTab;
 	// One `E` for every tab of this widget instance.
 	const endDate = useNewMetricWidgetEndDate();
 
@@ -83,7 +102,7 @@ function App({ doi }: { doi: Doi }) {
 	return (
 		<Wrapper>
 			<MetricWidgetEndDateContext value={endDate}>
-				<Tabs value={activeTab} className="h-full" onValueChange={changeTab}>
+				<Tabs value={shownTab} className="h-full" onValueChange={changeTab}>
 					<MeasuresTab
 						doi={doi}
 						isInfoOpen={isInfoOpen}
@@ -93,7 +112,7 @@ function App({ doi }: { doi: Doi }) {
 						doi={doi}
 						isInfoOpen={isInfoOpen}
 						toggleInfo={toggleInfo}
-						isActive={activeTab === TABS.TIMELINE}
+						isActive={shownTab === TABS.TIMELINE}
 					/>
 					<MapTab doi={doi} isInfoOpen={isInfoOpen} toggleInfo={toggleInfo} />
 					<RegionsTab
@@ -106,6 +125,13 @@ function App({ doi }: { doi: Doi }) {
 						isInfoOpen={isInfoOpen}
 						toggleInfo={toggleInfo}
 					/>
+					{hasCitations && (
+						<CitationsTab
+							doi={doi}
+							isInfoOpen={isInfoOpen}
+							toggleInfo={toggleInfo}
+						/>
+					)}
 					<TabsList className="w-full shrink-0 h-(--mw-footer-height)">
 						<TabsTrigger value={TABS.MEASURES}>
 							<ChartBar /> <span className={textStyles}>Measures</span>
@@ -122,6 +148,11 @@ function App({ doi }: { doi: Doi }) {
 						<TabsTrigger value={TABS.COUNTRIES}>
 							<Earth /> <span className={textStyles}>Countries</span>
 						</TabsTrigger>
+						{hasCitations && (
+							<TabsTrigger value={TABS.CITATIONS}>
+								<Quote /> <span className={textStyles}>Citations</span>
+							</TabsTrigger>
+						)}
 					</TabsList>
 				</Tabs>
 			</MetricWidgetEndDateContext>

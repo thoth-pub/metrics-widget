@@ -1,3 +1,4 @@
+export * from './useCitations';
 export * from './useDOIs';
 export * from './useMetaData';
 export * from './useMetricWidget';

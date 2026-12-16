@@ -37,6 +37,8 @@ export type MetricsWidgetTokenName =
 	| 'mw-color-spinner'
 	| 'mw-chart-legend-background'
 	| 'mw-chart-tick'
+	| 'mw-chart-citations'
+	| 'mw-color-link'
 	| 'mw-color-placeholder-icon'
 	| 'mw-color-placeholder-icon-bg'
 	// shadcn-derived (used by primitives)
