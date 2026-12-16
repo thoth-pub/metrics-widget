@@ -151,6 +151,9 @@
 	--mw-chart-map-lowest: #fff;
 	--mw-chart-map-highest: #8d5a9f;
 	--mw-chart-tick: #666;
+	/* Citations tab: the citing-year bars and the links in the list */
+	--mw-chart-citations: #5b65cf;
+	--mw-color-link: hsl(284, 36%, 28%);
 	--mw-font-scale: 1;
 }
 
@@ -229,6 +232,7 @@
 	--color-destructive: var(--mw-destructive);
 	--color-border: var(--mw-border);
 	--color-ring: hsl(0, 0%, 91%);
+	--color-link: var(--mw-color-link);
 }
 
 .economica {

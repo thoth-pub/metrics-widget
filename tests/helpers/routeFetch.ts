@@ -1,4 +1,8 @@
-import type { MetricWidgetInput, WorkDto } from '@/shared/interfaces';
+import type {
+	CitationsInput,
+	MetricWidgetInput,
+	WorkDto,
+} from '@/shared/interfaces';
 import type { MetricWidgetHandler } from '../fixtures/metricWidget';
 import { jsonResponse, stubFetch } from './fetch';
 
@@ -9,6 +13,8 @@ type Routes = {
 	works: Record<string, WorkDto>;
 	/** Answers each `metricWidget` request from its `input` variable. */
 	metricWidget: MetricWidgetHandler;
+	/** Answers each `metricWidgetCitations` request; without it the read answers "no data". */
+	citations?: (input: CitationsInput) => Response | Promise<Response>;
 };
 
 type FetchMock = ReturnType<typeof stubFetch>;
@@ -18,7 +24,7 @@ type FetchMock = ReturnType<typeof stubFetch>;
  * `MetricWidget` query is answered by the handler. A request to any other host is answered with a 599 and shows
  * up in `otherHostRequests`.
  */
-export const routeFetch = ({ works, metricWidget }: Routes) =>
+export const routeFetch = ({ works, metricWidget, citations }: Routes) =>
 	stubFetch(async (...args: unknown[]) => {
 		const [rawInput, init] = args as [string | URL, RequestInit | undefined];
 
@@ -30,6 +36,10 @@ export const routeFetch = ({ works, metricWidget }: Routes) =>
 
 		if (body.operationName === 'MetricWidget') {
 			return metricWidget(body.variables.input);
+		}
+
+		if (body.operationName === 'MetricWidgetCitations' && citations) {
+			return citations(body.variables.input);
 		}
 
 		return jsonResponse({ data: { workByDoi: works[body.variables.doi] } });
@@ -65,3 +75,9 @@ export const otherHostRequests = (fetchMock: FetchMock) =>
 	fetchMock.mock.calls
 		.map(([url]) => String(url))
 		.filter((url) => url !== THOTH_URL);
+
+/** The `input` variable of every `metricWidgetCitations` request, in order. */
+export const citationsInputs = (fetchMock: FetchMock): CitationsInput[] =>
+	requestBodies(fetchMock)
+		.filter((body) => body.operationName === 'MetricWidgetCitations')
+		.map((body) => body.variables.input);
