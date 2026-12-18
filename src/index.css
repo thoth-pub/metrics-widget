@@ -50,6 +50,10 @@
 	/* Fonts */
 	--mw-font-economica: "Economica", sans-serif;
 	--mw-font-open-sans: "Open Sans", sans-serif;
+	/* Public font tokens; the two names above stay as compatibility aliases. */
+	--mw-font-heading: var(--mw-font-economica);
+	--mw-font-body: var(--mw-font-open-sans);
+	--mw-heading-text-transform: uppercase;
 
 	/* Tier 2 — semantic */
 	--mw-color-background: var(--mw-yellow);
@@ -146,6 +150,20 @@
 	--mw-chart-map-zero: #dadada;
 	--mw-chart-map-lowest: #fff;
 	--mw-chart-map-highest: #8d5a9f;
+	--mw-chart-tick: #666;
+	/* Citations tab: the citing-year bars and the links in the list */
+	--mw-chart-citations: #5b65cf;
+	--mw-color-link: hsl(284, 36%, 28%);
+	--mw-font-scale: 1;
+}
+
+/* Font scale: Tailwind's text-* utilities read these variables, so redefining
+   them on .mw-root scales the widget only (and its portals), never the host. */
+.mw-root {
+	--text-xs: calc(0.75rem * var(--mw-font-scale, 1));
+	--text-sm: calc(0.875rem * var(--mw-font-scale, 1));
+	--text-base: calc(1rem * var(--mw-font-scale, 1));
+	--text-lg: calc(1.125rem * var(--mw-font-scale, 1));
 }
 
 @theme {
@@ -189,8 +207,8 @@
 	--color-placeholder-icon-bg: var(--mw-color-placeholder-icon-bg);
 
 	/* Font */
-	--font-economica: var(--mw-font-economica);
-	--font-open-sans: var(--mw-font-open-sans);
+	--font-economica: var(--mw-font-heading);
+	--font-open-sans: var(--mw-font-body);
 }
 
 @theme inline {
@@ -214,11 +232,13 @@
 	--color-destructive: var(--mw-destructive);
 	--color-border: var(--mw-border);
 	--color-ring: hsl(0, 0%, 91%);
+	--color-link: var(--mw-color-link);
 }
 
 .economica {
-	font-family: var(--mw-font-economica);
-	@apply uppercase text-base font-bold;
+	font-family: var(--mw-font-heading);
+	text-transform: var(--mw-heading-text-transform);
+	@apply text-base font-bold;
 }
 
 .colorPlaceholder {
